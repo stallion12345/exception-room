@@ -1,0 +1,35 @@
+modules:
+  jira:globalPage:
+    - key: exception-room-hello-world-global-page
+      resource: main
+      resolver:
+        function: resolver
+      render: native
+      title: Exception Room
+  # Re-checks every installation once an hour, so escalation and expiry happen as time passes, not only
+  # when someone opens the page. (Forge also offers fiveMinute; hourly keeps the number of invocations low.)
+  scheduledTrigger:
+    - key: exception-room-recheck
+      function: scheduled-sync
+      interval: hour
+  function:
+    - key: resolver
+      handler: index.handler
+    # A function used ONLY by a scheduled trigger gets the 900 s runtime ceiling (default 55 s);
+    # a function also used by the page is capped at 25 s, which is why this has its own key.
+    - key: scheduled-sync
+      handler: index.scheduled
+resources:
+  - key: main
+    path: src/frontend/index.jsx
+permissions:
+  scopes:
+    - storage:app
+    - read:jira-work
+    - write:jira-work
+app:
+  runtime:
+    name: nodejs24.x
+    memoryMB: 256
+    architecture: arm64
+  id: ari:cloud:ecosystem::app/d18f265b-5251-4419-bca1-9403751e7402
